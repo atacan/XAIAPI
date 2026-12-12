@@ -1,10 +1,10 @@
+#if URLSession
 import Foundation
 import HTTPTypes
 import OpenAPIRuntime
 import Testing
 import XAIAPI
 import XAIAPITypes
-import XAIAPIURLSession
 
 struct URLSessionFactoryTests {
     @Test func decodesSpeechResponse() async throws {
@@ -56,3 +56,4 @@ private struct FixtureResponse: ClientMiddleware {
         )
     }
 }
+#endif
