@@ -1,5 +1,5 @@
+#if AsyncHTTPClient
 import OpenAPIRuntime
-import XAIAPI
 import XAIAPITypes
 
 /// Creates a client for the xAI Inference API with a ten-minute request timeout.
@@ -9,3 +9,4 @@ public func createClient(apiKey: String) throws -> Client {
         authentication: .bearer(apiKey)
     )
 }
+#endif

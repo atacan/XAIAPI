@@ -1,6 +1,5 @@
 import Testing
 import XAIAPI
-import XAIAPIAsyncHTTPClient
 import XAIAPITypes
 import OpenAPIRuntime
 #if os(Linux)
@@ -23,6 +22,7 @@ struct XAIAPITests {
 
     static let speechFileURL = repoRoot.appendingPathComponent("60s_speech.wav")
 
+    #if AsyncHTTPClient
     static func makeClient() throws -> Client {
         guard
             let apiKey = ProcessInfo.processInfo.environment["XAI_API_KEY"],
@@ -32,6 +32,7 @@ struct XAIAPITests {
         }
         return try createClient(apiKey: apiKey)
     }
+    #endif
 
     enum XAIAPITestsError: Error, CustomStringConvertible {
         case missingAPIKey
@@ -51,6 +52,7 @@ struct XAIAPITests {
         #expect((size ?? 0) > 0)
     }
 
+    #if AsyncHTTPClient
     @Test(.enabled(if: Self.hasAPIKey)) func transcribeSpeechFile() async throws {
         let client = try Self.makeClient()
         let audioData = try Data(contentsOf: Self.speechFileURL)
@@ -105,6 +107,7 @@ struct XAIAPITests {
             #expect(word.end >= word.start)
         }
     }
+    #endif
 
     static var hasAPIKey: Bool {
         guard

@@ -1,10 +1,10 @@
+#if AsyncHTTPClient
 import Foundation
 import HTTPTypes
 import OpenAPIRuntime
 import Testing
 import XAIAPI
 import XAIAPITypes
-import XAIAPIAsyncHTTPClient
 
 struct AsyncHTTPClientFactoryTests {
     @Test func decodesSpeechResponse() async throws {
@@ -56,3 +56,4 @@ private struct FixtureResponse: ClientMiddleware {
         )
     }
 }
+#endif
