@@ -6,22 +6,23 @@ make regenerate
 
 As this is a Swift package, you can find the code of the Swift package dependencies in the ".build/checkouts/" directory. Look at that folder when you need to understand how to use the code from the Swift package dependencies.
 
-The package exposes XAIAPITypes, XAIAPI, XAIAPIURLSession, and
-XAIAPIAsyncHTTPClient. Keep transport imports out of the core and Types targets.
-Shared authentication belongs in Sources/XAIAPI/Authentication/;
+The package exposes XAIAPITypes and XAIAPI, with package traits `URLSession` (default)
+and `AsyncHTTPClient` (opt-in) gating transport dependencies and factories inside
+Sources/XAIAPI/. Keep transport imports guarded by `#if URLSession` / `#if AsyncHTTPClient`
+and out of Types. Shared authentication belongs in Sources/XAIAPI/Authentication/;
 Client+Authentication.swift supports custom transports. Never edit generated
 operation security metadata directly.
 
 Use the two factory examples in README.md. The AsyncHTTPClient factory and
-createClient(apiKey:) helper retain a ten-minute timeout. The provider helper is
-in the AsyncHTTPClient target. Preserve existing transcription tests when editing
+createClient(apiKey:) helper retain a ten-minute timeout and are gated behind
+`#if AsyncHTTPClient`. Preserve existing transcription tests when editing
 the manifest. Read live-test credentials from ProcessInfo; keep dependencies version-based for SwiftPM releases.
 
 Validate offline explicitly:
 
 ```bash
 swift build
-swift test --filter 'URLSessionFactoryTests|AsyncHTTPClientFactoryTests|AuthenticationTests|ResponseModelTests'
+swift test --enable-all-traits --filter 'URLSessionFactoryTests|AsyncHTTPClientFactoryTests|AuthenticationTests|ResponseModelTests'
 ```
 
 Do not run the full suite for offline verification: XAIAPITests contains live API
