@@ -6,18 +6,19 @@ with fixes from `openapi-overlay.yaml`.
 | Product | Contents |
 | --- | --- |
 | `XAIAPITypes` | Generated models, operation inputs/outputs, and API protocol |
-| `XAIAPI` | Shared generated client and authentication; accepts any `ClientTransport` |
-| `XAIAPIURLSession` | `Client.urlSession(...)` factory |
-| `XAIAPIAsyncHTTPClient` | `Client.asyncHTTPClient(...)` factory and `createClient(apiKey:)` helper |
+| `XAIAPI` | Shared generated client, authentication, and trait-gated transport factories |
 
-Add the core product and your chosen convenience product to your application's
-target dependencies. Add Types if you import it directly. Both factories return
-`XAIAPI.Client` and use the same operation-aware bearer authentication.
+| Trait | Default | Contents |
+| --- | --- | --- |
+| `URLSession` | Yes | `Client.urlSession(...)` via `swift-openapi-urlsession` (no SwiftNIO dependency) |
+| `AsyncHTTPClient` | No | `Client.asyncHTTPClient(...)` and `createClient(apiKey:)` via `swift-openapi-async-http-client` (SwiftNIO) |
+
+Add `XAIAPI` to your target dependencies (and `XAIAPITypes` if you import it directly).
+By default, only `URLSession` is enabled so Apple apps do not resolve or compile SwiftNIO:
 
 ```swift
 import Foundation
 import XAIAPI
-import XAIAPIURLSession
 
 let client = Client.urlSession(
     serverURL: URL(string: "https://api.x.ai")!,
@@ -25,10 +26,12 @@ let client = Client.urlSession(
 )
 ```
 
+To use `AsyncHTTPClient`, enable the `AsyncHTTPClient` trait in your `Package.swift`
+(`.package(..., traits: ["AsyncHTTPClient"])` or `[.defaults, "AsyncHTTPClient"]`):
+
 ```swift
 import Foundation
 import XAIAPI
-import XAIAPIAsyncHTTPClient
 
 let client = Client.asyncHTTPClient(
     serverURL: URL(string: "https://api.x.ai")!,
@@ -57,7 +60,7 @@ Regenerate after specification or overlay changes:
 ```bash
 make regenerate
 swift build
-swift test --filter 'URLSessionFactoryTests|AsyncHTTPClientFactoryTests|AuthenticationTests|ResponseModelTests'
+swift test --enable-all-traits --filter 'URLSessionFactoryTests|AsyncHTTPClientFactoryTests|AuthenticationTests|ResponseModelTests'
 ```
 
 These selected suites use in-memory fixtures and never call the API. The separate
@@ -76,8 +79,9 @@ speech timestamps and has no `date-time` properties. If a future specification
 adds fractional-second dates, configure both factories with
 `.init(dateTranscoder: .iso8601WithFractionalSeconds)` and retain caller overrides.
 
-The core and Types targets have no transport dependency. Both transport packages
-remain declared at package level and may still be resolved by SwiftPM or Xcode.
+Transport dependencies are gated by package traits (`condition: .when(traits:)`), so
+SwiftPM prunes unused transport packages (such as SwiftNIO) when their trait is not enabled.
+Pass `traits: []` for a custom `ClientTransport` with zero transport dependencies.
 Run `make help` for other development commands. Dependency source is available in
 `.build/checkouts/`.
 

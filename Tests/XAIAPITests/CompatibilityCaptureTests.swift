@@ -1,9 +1,9 @@
+#if AsyncHTTPClient
 import Foundation
 import HTTPTypes
 import OpenAPIRuntime
 import Testing
 import XAIAPI
-import XAIAPIAsyncHTTPClient
 import XAIAPITypes
 
 // Explicitly opt in after sourcing .envrc; ordinary offline verification skips these requests.
@@ -82,3 +82,4 @@ private struct CaptureResponse: ClientMiddleware {
         return (response, HTTPBody(bytes))
     }
 }
+#endif
